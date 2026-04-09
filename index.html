@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dandona’s Space 🎀</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+        :root {
+            --bg: #fff5f7;
+            --pink: #ffdae9;
+            --mint: #e0f2f1;
+            --accent: #ff85a1;
+            --text: #6d5d6e;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Tajawal', sans-serif;
+            margin: 0; padding: 0; color: var(--text);
+            background-image: url('https://www.transparenttextures.com/patterns/white-diamond.png');
+        }
+
+        /* --- مشغل الموسيقى --- */
+        .lofi-player {
+            position: fixed; bottom: 20px; left: 20px;
+            background: white; padding: 10px; border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 133, 161, 0.2);
+            z-index: 1000; border: 2px solid var(--pink);
+        }
+
+        /* --- زر الرجوع --- */
+        .back-btn {
+            position: fixed; top: 20px; right: 20px;
+            background: var(--pink); color: var(--text);
+            border: none; padding: 12px 25px; border-radius: 50px;
+            cursor: pointer; font-weight: bold; z-index: 1001;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .page { display: none; padding: 80px 20px; animation: fadeIn 0.5s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        header { text-align: center; margin-top: 20px; }
+        h1 { font-size: 3.5rem; color: var(--accent); text-shadow: 2px 2px white; }
+
+        /* --- الرئيسية --- */
+        .home-grid {
+            display: flex; justify-content: center; gap: 30px;
+            max-width: 1000px; margin: 50px auto; flex-wrap: wrap;
+        }
+        .nav-card {
+            background: white; border-radius: 45px; width: 230px; padding: 20px;
+            text-align: center; cursor: pointer; transition: 0.4s;
+            border: 4px solid var(--pink); box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        .nav-card:hover { transform: scale(1.05); background: #fffdf9; }
+        .nav-card img { width: 100%; border-radius: 35px; margin-bottom: 15px; }
+
+        /* --- المذاكرة --- */
+        .study-container {
+            background: white; width: 350px; margin: 20px auto; padding: 40px;
+            border-radius: 50px; border: 5px solid var(--mint); text-align: center;
+        }
+        .timer-text { font-size: 4rem; font-weight: bold; color: var(--accent); }
+        .tree-display { font-size: 70px; margin: 20px 0; }
+
+        /* --- المربعات (مع زر الحذف) --- */
+        .pin-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px; padding: 20px;
+        }
+        .pin-item {
+            background: white; border-radius: 30px; overflow: hidden; position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05); border: 1px solid var(--pink);
+        }
+        .pin-item img { width: 100%; display: block; min-height: 150px; background: #f9f9f9; }
+        .pin-item p { padding: 15px; margin: 0; font-size: 15px; line-height: 1.5; padding-bottom: 45px; }
+        
+        .delete-btn {
+            position: absolute; bottom: 10px; left: 10px;
+            background: #ffcbd1; color: #d00000; border: none;
+            padding: 5px 12px; border-radius: 12px; cursor: pointer;
+            font-size: 12px; font-weight: bold; transition: 0.3s;
+        }
+        .delete-btn:hover { background: #ff4d6d; color: white; }
+
+        /* --- المودال --- */
+        .modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: white; border-radius: 45px; padding: 40px; z-index: 3000;
+            width: 450px; box-shadow: 0 30px 100px rgba(0,0,0,0.2); border: 6px solid var(--pink);
+        }
+        .overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,204,213,0.3); z-index: 2500; backdrop-filter: blur(5px); }
+
+        button { background: var(--accent); color: white; border: none; padding: 15px 30px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        input, textarea { width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 15px; border: 2px solid var(--mint); outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="closeModal()"></div>
+    
+    <div class="lofi-player">
+        <iframe width="200" height="110" src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=0" title="Lofi Radio" frameborder="0" allow="autoplay"></iframe>
+    </div>
+
+    <button id="backBtn" class="back-btn" style="display:none;" onclick="showPage('homePage')">🏠 رجوع للرئيسية</button>
+
+    <div class="modal" id="customModal">
+        <h2 style="color: var(--accent);">إضافة لـ Dandona’s Space ✨</h2>
+        <input type="text" id="inputImg" placeholder="الصقي رابط الصورة هنا">
+        <textarea id="inputNote" placeholder="اكتبي ملاحظاتك هنا..."></textarea>
+        <button onclick="confirmAdd()">حفظ الملاحظة 💖</button>
+    </div>
+
+    <div id="homePage" class="page active">
+        <header>
+            <h1>Dandona’s Space 🎀</h1>
+            <p> اهلا في مساحتك... ✨</p>
+        </header>
+        <div class="home-grid">
+            <div class="nav-card" onclick="showPage('studyPage')">
+                <img src="https://i.pinimg.com/564x/0a/61/8c/0a618c213009581fa2c262846f481c47.jpg">
+                <h3>وقت المذاكرة</h3>
+            </div>
+            <div class="nav-card" onclick="showPage('wishPage')">
+                <img src="https://i.pinimg.com/564x/e7/8b/6f/e78b6f3a3885d430030065a3977c8629.jpg">
+                <h3>أشياء أبغاها</h3>
+            </div>
+            <div class="nav-card" onclick="showPage('journeyPage')">
+                <img src="https://i.pinimg.com/564x/f3/04/30/f30430f367e9154f67d4f730999557a5.jpg">
+                <h3>رحلتي</h3>
+            </div>
+        </div>
+    </div>
+
+    <div id="studyPage" class="page">
+        <div class="study-container">
+            <h2 style="color: var(--accent);">مرحلة الشجرة: ✨</h2>
+            <div id="treeIcon" class="tree-display">🌱</div>
+            <div class="timer-text" id="timerDisplay">00:00:00</div>
+            <button onclick="startTimer()">ابدأ التركيز ⏳</button>
+            <button onclick="pauseTimer()" style="background:#eee; color:#666;">توقف</button>
+            <button onclick="resetTimer()" style="background:#ddd; color:#999;">تصفير</button>
+        </div>
+        <div style="text-align:center; background:rgba(255,255,255,0.7); padding:20px; border-radius:30px; margin-top:20px; border: 2px dashed var(--mint);">
+            <p style="font-weight:bold;">غابتي المحفوظة: 🌲</p>
+            <div id="forestZone" style="font-size: 40px;"></div>
+            <button onclick="clearForest()" style="margin-top:10px; background:#ffcbd1; color:#d00000; padding:5px 15px; font-size:12px;">حذف الغابة 🗑️</button>
+        </div>
+    </div>
+
+    <div id="wishPage" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>أشياء أبغاها ✨</h2>
+            <button onclick="openModal('wish')">إضافة عنصر +</button>
+        </div>
+        <div class="pin-grid" id="wishContainer"></div>
+    </div>
+
+    <div id="journeyPage" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>رحلتي 📖</h2>
+            <button onclick="openModal('journey')">تدوين ذكرى +</button>
+        </div>
+        <div class="pin-grid" id="journeyContainer"></div>
+    </div>
+
+    <script>
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('backBtn').style.display = (id === 'homePage') ? 'none' : 'block';
+        }
+
+        // --- الشجرة ---
+        let timer, seconds = 0;
+        const stages = ["🌱", "🌿", "🍀", "🌲", "🌳", "🌳✨"];
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                seconds++;
+                updateUI();
+                if(seconds % 18000 === 0) { saveTree(); }
+            }, 1000);
+        }
+        function updateUI() {
+            let h = Math.floor(seconds/3600), m = Math.floor((seconds%3600)/60), s = seconds%60;
+            document.getElementById('timerDisplay').innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            let stageIdx = Math.min(Math.floor(seconds / 3600), 5);
+            document.getElementById('treeIcon').innerText = stages[stageIdx];
+        }
+        function pauseTimer() { clearInterval(timer); }
+        function resetTimer() { pauseTimer(); seconds = 0; updateUI(); }
+        function saveTree() {
+            let f = localStorage.getItem('forest') || "";
+            f += "🌳";
+            localStorage.setItem('forest', f);
+            render();
+        }
+        function clearForest() { if(confirm("أكيد بتمسحين غابتك؟")) { localStorage.removeItem('forest'); render(); } }
+
+        // --- المربعات والحذف ---
+        let mode = '';
+        function openModal(m) { mode = m; document.getElementById('customModal').style.display = 'block'; document.getElementById('overlay').style.display = 'block'; }
+        function closeModal() { document.getElementById('customModal').style.display = 'none'; document.getElementById('overlay').style.display = 'none'; }
+        
+        function confirmAdd() {
+            const img = document.getElementById('inputImg').value;
+            const note = document.getElementById('inputNote').value;
+            if(!img) return alert("حطي الرابط يا دندونة! 🎀");
+            let list = JSON.parse(localStorage.getItem(mode)) || [];
+            list.push({img, note, id: Date.now()}); // أضفت id فريد للحذف
+            localStorage.setItem(mode, JSON.stringify(list));
+            render();
+            closeModal();
+            document.getElementById('inputImg').value = '';
+            document.getElementById('inputNote').value = '';
+        }
+
+        function deleteItem(m, id) {
+            if(confirm("أكيد بتمسحين هالملاحظة؟")) {
+                let list = JSON.parse(localStorage.getItem(m)) || [];
+                list = list.filter(item => item.id !== id);
+                localStorage.setItem(m, JSON.stringify(list));
+                render();
+            }
+        }
+
+        function render() {
+            ['wish', 'journey'].forEach(m => {
+                const c = document.getElementById(m + 'Container');
+                c.innerHTML = '';
+                const list = JSON.parse(localStorage.getItem(m)) || [];
+                list.forEach(item => {
+                    c.innerHTML += `
+                        <div class="pin-item">
+                            <img src="${item.img}" onerror="this.src='https://i.pinimg.com/564x/6c/f4/6a/6cf46a9a08e16954845012354716954a.jpg'">
+                            <p>${item.note}</p>
+                            <button class="delete-btn" onclick="deleteItem('${m}', ${item.id})">حذف 🗑️</button>
+                        </div>`;
+                });
+            });
+            document.getElementById('forestZone').innerHTML = localStorage.getItem('forest') || '🌱';
+        }
+        window.onload = render;
+    </script>
+</body>
+</html>
